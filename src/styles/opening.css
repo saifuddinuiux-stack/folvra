@@ -1,0 +1,44 @@
+html,
+body {
+  background: #efe2c8;
+}
+#opening-status {
+  display: none;
+}
+html[data-opening] #opening-status {
+  display: block;
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 2px;
+  margin-left: -24px;
+  overflow: hidden;
+  background: #cbb99a;
+  pointer-events: none;
+}
+#opening-status::after {
+  content: "";
+  display: block;
+  width: 60%;
+  height: 100%;
+  background: #69533a;
+  animation: opening-stroke 0.95s ease-in-out infinite alternate;
+}
+@keyframes opening-stroke {
+  from {
+    transform: translateX(-45%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+html[data-opening] .gallery-wall {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #opening-status::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "folvra-the-commission",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A faithful local clone of the Folvra — The Commission landing page.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.65.2",
+    "pngjs": "^7.0.0"
+  }
+}
