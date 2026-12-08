@@ -6,6 +6,13 @@ interaction code are stored locally so the page runs offline and deploys as a st
 
 ![Folvra hero](docs/screenshots/desktop-hero.jpg)
 
+## Live
+
+- **Cloudflare Pages:** <https://folvra.pages.dev>
+- **GitHub Pages:** <https://saifuddinuiux-stack.github.io/folvra/>
+- **GitHub repo:** <https://github.com/saifuddinuiux-stack/folvra>
+- **Local:** <http://localhost:4173>
+
 ## Run locally
 
 ```bash
@@ -29,7 +36,7 @@ src/scripts/app.js      Page behaviour: hero pigment shader, ink reveals, ledger
                         carousel, sticky milestones, cursor and walkthrough tour
 assets/media/           All source imagery (AVIF / WebP / PNG)
 assets/fonts/           Geist Sans, Geist Serif, Geist Mono, Allura
-docs/research/          Source capture, section references and build notes
+docs/research/          Section map, interaction notes, asset map
 ```
 
 ## Sections
@@ -65,17 +72,21 @@ Full section map and evidence: [`docs/research/page-brief.md`](docs/research/pag
 
 ## Deployment
 
-The site is plain static files — no build step. On Cloudflare Pages:
-
-- Build command: *(none)*
-- Build output directory: `/`
-- Root directory: `/`
-
-Or deploy the directory with Wrangler:
+All asset paths are relative, so the same build works at a domain root
+(Cloudflare Pages) and under a sub-path (GitHub Pages project site).
 
 ```bash
-npx wrangler pages deploy . --project-name folvra
+npm run build    # copy index.html, assets and src into dist/
+npm run deploy   # build and upload dist/ to Cloudflare Pages
 ```
+
+On Cloudflare Pages (Git integration) use:
+
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: `/`
+
+GitHub Pages is enabled from `main` at the repository root.
 
 ## Credits
 
