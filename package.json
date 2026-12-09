@@ -1,17 +1,23 @@
 {
   "name": "folvra-the-commission",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A faithful local clone of the Folvra — The Commission landing page.",
+  "description": "Folvra — The Commission. An Astro build of the parchment studio-commission landing page.",
+  "type": "module",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "build": "node build.js",
-    "deploy": "node build.js && npx --yes wrangler@4 pages deploy dist --project-name folvra --branch main --commit-dirty=true"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && node scripts/postbuild.js",
+    "preview": "astro preview",
+    "optimize": "node scripts/optimize-media.js",
+    "deploy": "npm run build && npx --yes wrangler@4 pages deploy dist --project-name folvra --branch main --commit-dirty=true"
   },
   "devDependencies": {
-    "pixelmatch": "^8.0.0",
-    "playwright-core": "^1.65.2",
-    "pngjs": "^7.0.0"
+    "astro": "^5.16.6",
+    "esbuild": "^0.25.12",
+    "pixelmatch": "^7.2.0",
+    "playwright-core": "1.56",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.34.5"
   }
 }

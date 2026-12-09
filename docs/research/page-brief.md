@@ -57,9 +57,11 @@ Root wrapper: `.gallery-wall`.
 
 ## Assets
 
-- 153 files in `assets/media/` (AVIF 37, WebP 101, PNG 11, WOFF2 4),
-  downloaded from the page's own CDN. Local names preserve source hashes.
-- 4 fonts in `assets/fonts/` (Geist Sans, Geist Serif, Geist Mono, Allura).
+- 149 files in `public/assets/media/` (AVIF 37, WebP 112), downloaded from the
+  page's own CDN. Local names preserve source hashes; 11 large PNGs were
+  converted to WebP and 22 files re-encoded through a size/pixel-diff gate.
+- 4 fonts in `public/assets/fonts/` (Geist Sans, Geist Serif, Geist Mono,
+  Allura). Duplicate unhashed font copies from the capture were removed.
 - Mapping of every source URL to its local path: `assets-map.json`.
 
 ## Motion and interaction

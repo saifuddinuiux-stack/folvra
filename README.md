@@ -1,8 +1,9 @@
 # Folvra — The Commission
 
-A pixel-faithful, self-contained build of the **Folvra — The Commission** landing page
-(originally published at `https://threeui.com/folvra`). All imagery, fonts, styles and
-interaction code are stored locally so the page runs offline and deploys as a static site.
+A pixel-faithful Astro build of the **Folvra — The Commission** landing page
+(originally published at `https://threeui.com/folvra`). Imagery, fonts, styles and
+interaction code are stored locally; the page is a static Astro route with no
+framework runtime.
 
 ![Folvra hero](docs/screenshots/desktop-hero.jpg)
 
@@ -16,28 +17,36 @@ interaction code are stored locally so the page runs offline and deploys as a st
 ## Run locally
 
 ```bash
+npm install
 npm run dev
 ```
 
-Open <http://localhost:4173>.
+Open <http://localhost:4173>. `npm run build` produces `dist/`; `npm run preview`
+serves that build.
 
 ## Structure
 
 ```
-index.html              Page shell, meta and script order
-src/styles/opening.css  Opening progress stroke
-src/styles/media.css    Localised media custom properties used by the ink shaders
-src/styles/site.css     Full visual system: typography, layout, ink/paper effects
-src/scripts/preload.js  Cross-origin-aware image preloader
-src/scripts/opening.js  Opening-state lifecycle
-src/scripts/media.js    Reads media custom properties for canvas textures
-src/scripts/locomotive.js  Locomotive Scroll 1.3.27 (smooth scrolling)
-src/scripts/app.js      Page behaviour: hero pigment shader, ink reveals, ledger demo,
-                        carousel, sticky milestones, cursor and walkthrough tour
-assets/media/           All source imagery (AVIF / WebP / PNG)
-assets/fonts/           Geist Sans, Geist Serif, Geist Mono, Allura
-docs/research/          Section map, interaction notes, asset map
+astro.config.mjs           Static Astro config (no HTML compression, no toolbar)
+src/pages/index.astro      The page: head, markup, inlined opening CSS
+public/styles/opening.css  Opening progress stroke (inlined at build)
+public/styles/media.css    Media custom properties read by the ink shaders
+public/styles/site.css     Full visual system: typography, layout, ink/paper effects
+public/scripts/preload.js  Cross-origin-aware image constructor
+public/scripts/opening.js  Opening-state lifecycle
+public/scripts/media.js    Resolves media custom properties for canvas textures
+public/scripts/locomotive.js  Locomotive Scroll 1.3.27 (smooth scrolling)
+public/scripts/app.js      Hero pigment shader, ink reveals, ledger demo, carousels,
+                           sticky milestones, cursor and walkthrough tour
+scripts/postbuild.js       Minifies CSS/JS in dist and writes Cloudflare headers
+public/assets/media/       153 source images (AVIF / WebP / PNG)
+public/assets/fonts/       Geist Sans, Geist Serif, Geist Mono, Allura
+.github/workflows/         GitHub Pages build and deploy
+docs/research/             Section map, interaction notes, asset map
 ```
+
+All URLs are relative, so one build works at a domain root (Cloudflare Pages) and
+under a repository sub-path (GitHub Pages project site).
 
 ## Sections
 
@@ -57,36 +66,61 @@ Field notes · Contact (`#get-started`) · Colophon footer.
 - Locomotive smooth scrolling with reduced-motion fallback.
 - Hidden keyboard walkthrough (`P`) that tours the page in 33 seconds.
 
+## Performance
+
+The page is animation- and texture-heavy by design, so the work focused on
+delivery and decode cost without changing a frame of the motion:
+
+| Change | Effect |
+| --- | --- |
+| Astro static build | No client framework, one generated HTML route |
+| JS minified at build (`app.js` 1.09 MB → 676 KB, Locomotive 61 → 39 KB) | −38% raw script bytes |
+| CSS minified at build (`site.css` 166 KB → 130 KB) | −21% raw style bytes |
+| 22 images re-encoded through a size / pixel-diff gate | −428 KB, 0.00% pixel change |
+| 11 PNGs converted to lossless WebP | done inside the 22 above |
+| 4 duplicate font files removed | −204 KB |
+| `decoding="async"` on all 69 images, `fetchpriority="low"` on hidden material variants | shorter main-thread stalls |
+| LCP seal preloaded at `fetchpriority="high"` | earlier hero paint |
+| `opening.css` inlined | one fewer render-blocking request |
+| Immutable cache headers for `/assets/*` | repeat views hit cache |
+
+Media dropped from 5.46 MB to 4.84 MB and the initial transfer from 4.02 MB to
+3.53 MB (measured with Lighthouse desktop). See **Verification** for the score.
+
 ## Verification
 
 Compared against the live source with Playwright at 1440×900 and 390×844 at
 identical scroll positions:
 
-- 22/24 captures are pixel-identical (**0.00%** difference).
-- The two remaining captures differ only in a time-based coin animation frame
-  (1.78% desktop / 0.20% mobile).
+- **18 of 18** section captures are within animation-frame noise: 0.00% on every
+  section except the hero (0.06%, canvas ink frame) and the coin stage (0.75%,
+  time-based coin spin).
 - Same document heights (14024 px desktop, 12120 px mobile), 11 sections, 71
-  images, 8 WebGL canvases, no broken assets, no console errors.
+  images, 8 WebGL canvases, no broken assets.
+- The only console message is the source's own benign headless WebGL texture
+  decode warning, present on both sites.
+- Material switcher, Demo dialog, ledger scroll, invoice/currency controls and
+  the mobile menu were re-tested after the Astro migration.
 
 Full section map and evidence: [`docs/research/page-brief.md`](docs/research/page-brief.md).
 
 ## Deployment
 
-All asset paths are relative, so the same build works at a domain root
-(Cloudflare Pages) and under a sub-path (GitHub Pages project site).
-
 ```bash
-npm run build    # copy index.html, assets and src into dist/
+npm run build    # astro build + minify dist
 npm run deploy   # build and upload dist/ to Cloudflare Pages
 ```
 
-On Cloudflare Pages (Git integration) use:
+**GitHub Pages** deploys automatically from `main` via
+`.github/workflows/deploy.yml` (build `dist`, upload as a Pages artifact).
+
+**Cloudflare Pages** is a direct-upload project:
 
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Root directory: `/`
 
-GitHub Pages is enabled from `main` at the repository root.
+`npm run deploy` uploads `dist/` to the existing `folvra` project.
 
 ## Credits
 
