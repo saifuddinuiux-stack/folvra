@@ -3,11 +3,19 @@
 // Static page: styles, scripts and media live in public/ so they are served
 // verbatim at the site root and work at a domain root or a sub-path.
 import fs from "node:fs";
+import { transform } from "esbuild";
 
-// These two stylesheets are tiny and define the shader texture variables used
-// on first paint. Inlining them removes two render-blocking requests; their
-// url() values become document-relative because they are no longer in /styles.
-const openingCss = fs.readFileSync("public/styles/opening.css", "utf8");
+// Inline the whole visual system: it is one route, and this removes the
+// render-blocking stylesheet round trip. Source files stay in public/styles for
+// editing; url() values are rebased to the document because they are no longer
+// served from /styles, and the CSS is minified at build time.
+const readCss = async (name) => {
+  const css = fs.readFileSync(`public/styles/${name}`, "utf8").replaceAll("../assets/", "assets/");
+  return (await transform(css, { loader: "css", minify: true })).code;
+};
+const openingCss = await readCss("opening.css");
+const mediaCss = await readCss("media.css");
+const siteCss = await readCss("site.css");
 ---
 
 <html lang="en">
@@ -57,8 +65,8 @@ const openingCss = fs.readFileSync("public/styles/opening.css", "utf8");
       fetchpriority="high"
     />
     <style is:inline set:html={openingCss}></style>
-    <link id="folio-media" rel="stylesheet" href="styles/media.css" />
-    <link rel="stylesheet" href="styles/site.css" />
+    <style id="folio-media" is:inline set:html={mediaCss}></style>
+    <style is:inline set:html={siteCss}></style>
   </head>
   <body>
     <div id="opening-status" role="status" aria-label="Loading Folvra"></div>

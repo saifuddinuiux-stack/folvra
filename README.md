@@ -29,9 +29,10 @@ serves that build.
 ```
 astro.config.mjs           Static Astro config (no HTML compression, no toolbar)
 src/pages/index.astro      The page: head, markup, inlined opening CSS
-public/styles/opening.css  Opening progress stroke (inlined at build)
+public/styles/opening.css  Opening progress stroke
 public/styles/media.css    Media custom properties read by the ink shaders
 public/styles/site.css     Full visual system: typography, layout, ink/paper effects
+                           (all three are inlined and minified into the route)
 public/scripts/preload.js  Cross-origin-aware image constructor
 public/scripts/opening.js  Opening-state lifecycle
 public/scripts/media.js    Resolves media custom properties for canvas textures
@@ -81,11 +82,14 @@ delivery and decode cost without changing a frame of the motion:
 | 4 duplicate font files removed | −204 KB |
 | `decoding="async"` on all 69 images, `fetchpriority="low"` on hidden material variants | shorter main-thread stalls |
 | LCP seal preloaded at `fetchpriority="high"` | earlier hero paint |
-| `opening.css` inlined | one fewer render-blocking request |
+| All CSS inlined and minified into the route | zero render-blocking stylesheets |
 | Immutable cache headers for `/assets/*` | repeat views hit cache |
 
-Media dropped from 5.46 MB to 4.84 MB and the initial transfer from 4.02 MB to
-3.53 MB (measured with Lighthouse desktop). See **Verification** for the score.
+Media dropped from 5.46 MB to 4.84 MB and the desktop initial transfer from
+4.02 MB to 3.55 MB. Lighthouse desktop (live Cloudflare URL) went from **78 to
+82**, with LCP **3.1 s → 2.2 s** and CLS **0.013 → 0.009**. Mobile scores lower
+(≈50) because the WebGL scene starts on the main thread; its cost is inherent to
+the animation rather than to delivery.
 
 ## Verification
 

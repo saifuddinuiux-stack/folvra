@@ -6,7 +6,7 @@
 const folioMedia = (() => {
   const link = document.getElementById("folio-media");
   const rule = link.sheet.cssRules[0].style;
-  const base = link.href || document.baseURI;
+  const base = document.baseURI;
   const styles = Object.fromEntries(
     Array.from(rule, (key) => {
       const raw = rule.getPropertyValue(key).trim();

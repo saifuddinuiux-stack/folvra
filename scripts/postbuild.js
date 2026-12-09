@@ -26,8 +26,10 @@ async function minifyDir(dir, loader, ext) {
   }
 }
 
-await minifyDir(path.join(dist, "styles"), "css", ".css");
 await minifyDir(path.join(dist, "scripts"), "js", ".js");
+
+// Styles are inlined into the generated HTML; do not ship a second copy.
+fs.rmSync(path.join(dist, "styles"), { recursive: true, force: true });
 
 // Media is content-addressed, so it never changes under the same URL.
 fs.writeFileSync(
